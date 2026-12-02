@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#07070b">
-<title>EL MEXICANO 18 — Mini App</title>
+<meta name="theme-color" content="#08060c">
+<title>EL MEXICANO 18 — Édition Noël</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <!-- Firebase SDK Compat -->
@@ -17,34 +17,37 @@
 
 <style>
 :root {
-  --bg: #07070b;
-  --panel: rgba(22, 22, 30, 0.82);
-  --panel-solid: #13131c;
-  --panel2: rgba(32, 32, 44, 0.75);
-  --text: #f8f8fc;
-  --muted: #9494a8;
-  --line: rgba(215, 180, 119, 0.22);
-  --line-bright: rgba(215, 180, 119, 0.55);
-  --gold: #d7b477;
-  --gold-light: #f7e3b5;
-  --gold-glow: rgba(215, 180, 119, 0.4);
-  --red: #e63946;
-  --shadow: 0 24px 60px rgba(0,0,0,0.9);
+  --bg: #08060c;
+  --panel: rgba(24, 16, 22, 0.84);
+  --panel-solid: #160e14;
+  --panel2: rgba(38, 22, 30, 0.78);
+  --text: #fcf9f5;
+  --muted: #b09fa6;
+  --line: rgba(230, 190, 120, 0.25);
+  --line-bright: rgba(230, 190, 120, 0.65);
+  --gold: #e6be78;
+  --gold-light: #fff0cc;
+  --gold-glow: rgba(230, 190, 120, 0.42);
+  --red: #d92638;
+  --red-glow: rgba(217, 38, 56, 0.45);
+  --pine: #14533c;
+  --frost: #a8e6ff;
+  --shadow: 0 24px 60px rgba(0,0,0,0.92);
 }
 
 body.light {
-  --bg: #f4f4f8;
-  --panel: rgba(255, 255, 255, 0.88);
+  --bg: #faf6f2;
+  --panel: rgba(255, 252, 248, 0.9);
   --panel-solid: #ffffff;
-  --panel2: rgba(240, 240, 246, 0.95);
-  --text: #14141c;
-  --muted: #6e6e80;
-  --line: rgba(180, 140, 80, 0.25);
-  --line-bright: rgba(180, 140, 80, 0.65);
-  --gold: #9e7330;
-  --gold-light: #7a551e;
-  --gold-glow: rgba(158, 115, 48, 0.25);
-  --shadow: 0 16px 36px rgba(0,0,0,0.08);
+  --panel2: rgba(245, 236, 232, 0.95);
+  --text: #1c1216;
+  --muted: #7a666c;
+  --line: rgba(185, 40, 55, 0.22);
+  --line-bright: rgba(185, 40, 55, 0.55);
+  --gold: #b88328;
+  --gold-light: #8c5e12;
+  --gold-glow: rgba(184, 131, 40, 0.25);
+  --shadow: 0 16px 36px rgba(60, 10, 20, 0.08);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -53,15 +56,44 @@ body {
   margin: 0;
   background-color: var(--bg);
   background-image: 
-    radial-gradient(circle at 15% 10%, rgba(215, 180, 119, 0.16) 0%, transparent 40%),
-    radial-gradient(circle at 85% 85%, rgba(130, 20, 35, 0.22) 0%, transparent 45%),
-    radial-gradient(circle at 50% 50%, rgba(15, 22, 36, 0.95) 0%, #07070b 100%);
+    radial-gradient(circle at 12% 8%, rgba(217, 38, 56, 0.24) 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(20, 83, 60, 0.28) 0%, transparent 44%),
+    radial-gradient(circle at 80% 88%, rgba(230, 190, 120, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(20, 12, 18, 0.96) 0%, #08060c 100%);
   background-attachment: fixed;
   color: var(--text);
   font-family: 'Montserrat', sans-serif;
   font-weight: 700;
   overflow-x: hidden;
   min-height: 100vh;
+}
+
+/* CANVAS NEIGE EN ARRIÈRE-PLAN */
+#snowCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* GUIRLANDE LUMINEUSE EN HAUT */
+.xmas-garland {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  background: linear-gradient(90deg, var(--red), var(--gold), var(--pine), var(--frost), var(--red), var(--gold));
+  background-size: 200% 100%;
+  animation: garlandShift 4s linear infinite;
+  box-shadow: 0 2px 14px var(--gold-glow);
+}
+@keyframes garlandShift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
 }
 
 button, input, select, textarea { font-family: inherit; font-weight: inherit; }
@@ -71,7 +103,7 @@ button { cursor: pointer; border: 0; color: inherit; }
   max-width: 680px;
   margin: auto;
   min-height: 100dvh;
-  padding: 0 16px 115px;
+  padding: 6px 16px 115px;
   position: relative;
   z-index: 1;
 }
@@ -83,12 +115,15 @@ button { cursor: pointer; border: 0; color: inherit; }
   justify-content: space-between;
   padding: 18px 4px 12px;
 }
-.brand-box { display: flex; flex-direction: column; gap: 2px; }
+.brand-box { display: flex; flex-direction: column; gap: 3px; }
 .brand-mini {
   font-weight: 900;
   letter-spacing: 2.5px;
   font-size: 13px;
-  background: linear-gradient(135deg, #ffffff 0%, var(--gold) 60%, var(--gold-light) 100%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #ffffff 0%, var(--gold) 55%, var(--red) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -98,19 +133,21 @@ button { cursor: pointer; border: 0; color: inherit; }
   align-items: center;
   gap: 6px;
   font-size: 10px;
-  color: #00ff9d;
+  color: var(--gold-light);
   font-weight: 800;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
 }
 .status-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #00ff9d;
-  box-shadow: 0 0 10px #00ff9d;
-  animation: pulseDot 2s infinite;
+  background: var(--red);
+  box-shadow: 0 0 10px var(--red), 0 0 16px var(--gold);
+  animation: pulseDot 1.8s infinite;
 }
-@keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+@keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+
+.header-actions { display: flex; gap: 8px; }
 
 .roundbtn {
   width: 42px;
@@ -126,7 +163,7 @@ button { cursor: pointer; border: 0; color: inherit; }
 }
 .roundbtn:active { transform: scale(0.94); border-color: var(--gold); }
 
-/* HERO BANNER */
+/* HERO BANNER ÉDITION NOËL */
 .hero-banner-container {
   width: min(84vw, 340px);
   aspect-ratio: 1 / 1;
@@ -134,9 +171,17 @@ button { cursor: pointer; border: 0; color: inherit; }
   border-radius: 28px;
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--line-bright);
-  box-shadow: 0 0 40px var(--gold-glow), var(--shadow);
+  border: 2px solid var(--line-bright);
+  box-shadow: 0 0 38px var(--red-glow), 0 0 22px var(--gold-glow), var(--shadow);
   background: #000;
+}
+.hero-banner-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  box-shadow: inset 0 0 28px rgba(230, 190, 120, 0.32);
+  pointer-events: none;
 }
 .hero-banner-container img {
   width: 100%;
@@ -144,35 +189,61 @@ button { cursor: pointer; border: 0; color: inherit; }
   object-fit: cover;
   display: block;
 }
+.xmas-corner-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  background: linear-gradient(135deg, var(--red), #8f111e);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  padding: 6px 11px;
+  border-radius: 99px;
+  border: 1px solid var(--gold);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.75);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
 
 .intro { text-align: center; margin-bottom: 24px; }
-.eyebrow { font-size: 10px; letter-spacing: 3.5px; color: var(--gold); font-weight: 900; text-transform: uppercase; }
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 3.5px;
+  color: var(--red);
+  font-weight: 900;
+  text-transform: uppercase;
+  text-shadow: 0 0 12px var(--red-glow);
+}
 .intro h1 {
   margin: 6px 0 8px;
   font-size: clamp(26px, 7vw, 38px);
   font-weight: 900;
   letter-spacing: -0.5px;
-  background: linear-gradient(180deg, #ffffff 0%, var(--gold) 70%, #99733d 100%);
+  background: linear-gradient(180deg, #ffffff 0%, var(--gold-light) 45%, var(--gold) 85%, #a37229 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.9));
+  filter: drop-shadow(0 4px 14px rgba(0,0,0,0.9));
 }
 .subtle { color: var(--muted); font-size: 11px; font-weight: 600; }
 
 .pill {
   border: 1px solid var(--line-bright);
-  background: rgba(215, 180, 119, 0.08);
+  background: linear-gradient(135deg, rgba(217, 38, 56, 0.18), rgba(230, 190, 120, 0.12));
   backdrop-filter: blur(10px);
   border-radius: 99px;
   padding: 8px 16px;
-  color: var(--gold);
+  color: var(--gold-light);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  box-shadow: 0 0 18px rgba(217, 38, 56, 0.2);
 }
 
 .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -192,17 +263,19 @@ button { cursor: pointer; border: 0; color: inherit; }
   box-shadow: var(--shadow);
   transition: transform 0.2s, border-color 0.2s;
 }
-.quick:active { transform: scale(0.96); border-color: var(--gold); }
+.quick:active { transform: scale(0.96); border-color: var(--red); }
 .quick svg { fill: var(--gold); width: 22px; height: 22px; filter: drop-shadow(0 0 6px var(--gold-glow)); }
 
 .info-box {
-  background: linear-gradient(135deg, rgba(215, 180, 119, 0.12) 0%, rgba(22, 22, 30, 0.85) 100%);
+  background: linear-gradient(135deg, rgba(217, 38, 56, 0.18) 0%, rgba(20, 83, 60, 0.22) 50%, rgba(24, 16, 22, 0.9) 100%);
   backdrop-filter: blur(20px);
   border: 1px solid var(--line-bright);
   border-radius: 20px;
   padding: 18px;
   margin: 20px 0;
   box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
 }
 
 /* SEARCH & FILTER ROW */
@@ -252,7 +325,7 @@ button { cursor: pointer; border: 0; color: inherit; }
   outline: none;
   cursor: pointer;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23d7b477'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23e6be78'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
   background-size: 20px;
@@ -298,12 +371,13 @@ button { cursor: pointer; border: 0; color: inherit; }
   left: 10px;
   border-radius: 8px;
   padding: 5px 9px;
-  background: linear-gradient(135deg, var(--gold), #99733d);
+  background: linear-gradient(135deg, var(--red), #991422);
+  border: 1px solid var(--gold);
   font-size: 9px;
   font-weight: 900;
-  color: #000;
-  letter-spacing: 0.5px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  color: #fff;
+  letter-spacing: 0.6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.65);
 }
 
 .heart {
@@ -311,20 +385,20 @@ button { cursor: pointer; border: 0; color: inherit; }
   z-index: 6;
   right: 10px;
   top: 10px;
-  background: rgba(0,0,0,0.6);
+  background: rgba(15, 8, 12, 0.68);
   border-radius: 50%;
   width: 34px;
   height: 34px;
   display: grid;
   place-items: center;
   backdrop-filter: blur(6px);
-  border: 1px solid rgba(255,255,255,0.15);
+  border: 1px solid rgba(230, 190, 120, 0.35);
 }
 .heart svg { width: 17px; height: 17px; fill: #fff; transition: fill 0.2s; }
 .heart.active svg { fill: var(--red); }
 
 .productbody { padding: 15px; flex: 1; display: flex; flex-direction: column; }
-.product h3 { font-size: 14px; margin: 0 0 6px; font-weight: 900; color: #fff; line-height: 1.3; }
+.product h3 { font-size: 14px; margin: 0 0 6px; font-weight: 900; color: var(--text); line-height: 1.3; }
 .desc { font-size: 11px; color: var(--muted); margin-bottom: 12px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 .weight {
@@ -344,12 +418,12 @@ button { cursor: pointer; border: 0; color: inherit; }
 .price { font-weight: 900; color: var(--gold); font-size: 16px; }
 
 .add {
-  background: linear-gradient(135deg, var(--gold), #a37c3f);
+  background: linear-gradient(135deg, var(--gold), #b58435);
   border: 0;
   border-radius: 12px;
   padding: 10px 14px;
   font-weight: 900;
-  color: #000;
+  color: #12080a;
   font-size: 12px;
   display: flex;
   align-items: center;
@@ -358,7 +432,7 @@ button { cursor: pointer; border: 0; color: inherit; }
   transition: transform 0.2s;
 }
 .add:active { transform: scale(0.95); }
-.add svg { width: 14px; height: 14px; fill: #000; }
+.add svg { width: 14px; height: 14px; fill: #12080a; }
 
 /* BOTTOM NAV BAR */
 .bottomnav {
@@ -372,9 +446,9 @@ button { cursor: pointer; border: 0; color: inherit; }
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 4px;
-  background: rgba(12, 12, 18, 0.94);
+  background: rgba(16, 10, 14, 0.95);
   backdrop-filter: blur(24px);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-bright);
 }
 .navitem {
   display: flex;
@@ -443,15 +517,15 @@ button { cursor: pointer; border: 0; color: inherit; }
 }
 .btn:active { transform: scale(0.96); }
 .btn.primary {
-  background: linear-gradient(135deg, var(--gold), #99733d);
-  color: #000;
+  background: linear-gradient(135deg, var(--gold), #b07f2e);
+  color: #12080a;
   border: 0;
   box-shadow: 0 6px 20px var(--gold-glow);
 }
 
 /* PROFILE STYLING & ANIMATIONS */
 .profile-card {
-  background: var(--panel);
+  background: linear-gradient(160deg, rgba(217, 38, 56, 0.14), var(--panel));
   backdrop-filter: blur(20px);
   border: 1px solid var(--line-bright);
   border-radius: 24px;
@@ -468,8 +542,8 @@ button { cursor: pointer; border: 0; color: inherit; }
   margin: 0 auto 14px;
   border-radius: 50%;
   padding: 3px;
-  background: linear-gradient(135deg, var(--gold), #99733d);
-  box-shadow: 0 0 25px var(--gold-glow);
+  background: linear-gradient(135deg, var(--red), var(--gold));
+  box-shadow: 0 0 25px var(--red-glow);
   animation: floatAvatar 4s ease-in-out infinite;
 }
 @keyframes floatAvatar {
@@ -490,7 +564,7 @@ button { cursor: pointer; border: 0; color: inherit; }
 .profile-name {
   font-size: 18px;
   font-weight: 900;
-  color: #fff;
+  color: var(--text);
   margin-bottom: 4px;
 }
 .profile-handle {
@@ -516,8 +590,9 @@ button { cursor: pointer; border: 0; color: inherit; }
   transition: all 0.2s ease;
 }
 .ios-pin-dot.filled {
-  background: var(--gold);
-  box-shadow: 0 0 10px var(--gold-glow);
+  background: var(--red);
+  border-color: var(--red);
+  box-shadow: 0 0 12px var(--red-glow);
   transform: scale(1.1);
 }
 
@@ -545,7 +620,7 @@ button { cursor: pointer; border: 0; color: inherit; }
 }
 .ios-key:active {
   transform: scale(0.9);
-  background: rgba(215, 180, 119, 0.25);
+  background: rgba(217, 38, 56, 0.25);
   border-color: var(--gold);
 }
 
@@ -556,10 +631,10 @@ button { cursor: pointer; border: 0; color: inherit; }
   bottom: 92px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(22, 22, 30, 0.96);
+  background: rgba(26, 14, 20, 0.96);
   backdrop-filter: blur(20px);
   color: var(--text);
-  border: 1px solid var(--line-bright);
+  border: 1px solid var(--gold);
   border-radius: 16px;
   padding: 13px 22px;
   font-size: 13px;
@@ -613,30 +688,45 @@ button { cursor: pointer; border: 0; color: inherit; }
 </head>
 <body>
 
+<div class="xmas-garland"></div>
+<canvas id="snowCanvas"></canvas>
+
 <div class="app">
   <header class="topline">
     <div class="brand-box">
-      <div class="brand-mini">EL MEXICANO 18</div>
-      <div class="status-badge"><span class="status-dot"></span> EN LIGNE • SERVICE DISPONIBLE</div>
+      <div class="brand-mini">
+        <svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:var(--gold);flex-shrink:0;"><path d="M11 2h2v4.17l2.59-2.58L17 5l-4 4v2h2l4-4 1.41 1.41L17.83 11H22v2h-4.17l2.58 2.59L19 17l-4-4h-2v2l4 4-1.41 1.41L13 17.83V22h-2v-4.17l-2.59 2.58L7 19l4-4v-2H9l-4 4-1.41-1.41L6.17 13H2v-2h4.17L3.59 8.41 5 7l4 4h2V9L7 5l1.41-1.41L11 6.17V2z"/></svg>
+        EL MEXICANO 18
+      </div>
+      <div class="status-badge"><span class="status-dot"></span> SPÉCIAL FÊTES • EN LIGNE</div>
     </div>
-    <button class="roundbtn" onclick="toggleTheme()" id="themeBtn" aria-label="Thème">
-      <svg id="themeIcon" viewBox="0 0 24 24" style="width:20px;height:20px;fill:var(--gold);"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1z"/></svg>
-    </button>
+    <div class="header-actions">
+      <button class="roundbtn" onclick="toggleSnow()" id="snowBtn" aria-label="Neige" title="Activer/Désactiver la neige">
+        <svg viewBox="0 0 24 24" style="width:19px;height:19px;fill:var(--frost);"><path d="M11 2h2v4.17l2.59-2.58L17 5l-4 4v2h2l4-4 1.41 1.41L17.83 11H22v2h-4.17l2.58 2.59L19 17l-4-4h-2v2l4 4-1.41 1.41L13 17.83V22h-2v-4.17l-2.59 2.58L7 19l4-4v-2H9l-4 4-1.41-1.41L6.17 13H2v-2h4.17L3.59 8.41 5 7l4 4h2V9L7 5l1.41-1.41L11 6.17V2z"/></svg>
+      </button>
+      <button class="roundbtn" onclick="toggleTheme()" id="themeBtn" aria-label="Thème">
+        <svg id="themeIcon" viewBox="0 0 24 24" style="width:20px;height:20px;fill:var(--gold);"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1z"/></svg>
+      </button>
+    </div>
   </header>
 
   <!-- HOME PAGE -->
   <section id="home" class="page active">
     <div class="hero-banner-container">
+      <div class="xmas-corner-badge">
+        <svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:var(--gold);"><path d="M12 2l2.4 7.4h7.6l-6 4.6 2.3 7-6.3-4.6-6.3 4.6 2.3-7-6-4.6h7.6z"/></svg>
+        ÉDITION NOËL
+      </div>
       <img id="heroImage" src="https://raw.githubusercontent.com/miniappprem/image/bbc94fd3297ed44031663a00dcd5c4b17c31e441/IMG_1140.jpeg" alt="Logo El Mexicano">
     </div>
 
     <div class="intro">
-      <div class="eyebrow">Maison Exclusive</div>
+      <div class="eyebrow">✦ Saison d'Hiver & Fêtes ✦</div>
       <h1>EL MEXICANO 18</h1>
-      <p class="subtle">Découvre nos sélections haut de gamme. Commande rapide & discrète.</p>
+      <p class="subtle">Sélections exclusives de fin d'année. Livraison & retrait rapides et discrets.</p>
       <span class="pill">
-        <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:var(--gold);"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
-        QUALITÉ SÉLECTIONNÉE
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:var(--gold);"><path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>
+        PACKS & QUALITÉ FÊTES
       </span>
     </div>
 
@@ -656,12 +746,14 @@ button { cursor: pointer; border: 0; color: inherit; }
     </div>
 
     <div class="info-box">
-      <div style="font-size:13px; color:var(--gold); margin-bottom:4px; font-weight:900;">✦ Service Privé & Discret</div>
-      <div class="subtle">Sélection mise à jour en temps réel. Pour valider une commande, clique sur ton panier.</div>
+      <div style="font-size:13px; color:var(--gold-light); margin-bottom:4px; font-weight:900; display:flex; align-items:center; gap:6px;">
+        <span style="color:var(--red);">◆</span> Menu Spécial Noël & Réveillon
+      </div>
+      <div class="subtle">Arrivages festifs disponibles dès maintenant. Prépare ta sélection et valide directement via ton panier.</div>
     </div>
 
     <div style="display:flex; justify-content:space-between; align-items:center; margin:24px 0 14px;">
-      <h2 style="font-size:18px; margin:0; font-weight:900;">Sélection du Moment</h2>
+      <h2 style="font-size:18px; margin:0; font-weight:900;">Sélection de Noël</h2>
       <button class="pill" onclick="go('catalog')">Voir tout →</button>
     </div>
     <div class="products" id="featured"></div>
@@ -670,7 +762,7 @@ button { cursor: pointer; border: 0; color: inherit; }
   <!-- CATALOG PAGE -->
   <section id="catalog" class="page">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-      <h2 style="font-size:20px; margin:0; font-weight:900;">Catalogue</h2>
+      <h2 style="font-size:20px; margin:0; font-weight:900;">Catalogue Fêtes</h2>
       <span class="subtle" id="productCount"></span>
     </div>
 
@@ -743,7 +835,7 @@ button { cursor: pointer; border: 0; color: inherit; }
       <h3 style="margin:0; color:var(--gold);" id="pModalTitle">Détails du Produit</h3>
       <button onclick="closeProductModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">✕</button>
     </div>
-    <div id="pModalMedia" style="height:240px; border-radius:18px; overflow:hidden; background:#000; margin-bottom:16px;"></div>
+    <div id="pModalMedia" style="height:240px; border-radius:18px; overflow:hidden; background:#000; margin-bottom:16px; border:1px solid var(--line);"></div>
     <div class="subtle" id="pModalDesc" style="margin-bottom:16px; font-size:12px; line-height:1.5;"></div>
     <div class="field">
       <label>Choisis ton format</label>
@@ -807,7 +899,7 @@ button { cursor: pointer; border: 0; color: inherit; }
     <div class="field"><label>Catégorie</label><input id="aCat" placeholder="Ex: Fleurs"></div>
     <div class="field"><label>Description</label><textarea id="aDesc" rows="2" placeholder="Description..."></textarea></div>
     <div class="field"><label>URL Média (Photo / Vidéo MP4)</label><input id="aMedia" placeholder="https://..."></div>
-    <div class="field"><label>Badge / Tag</label><input id="aTag" placeholder="POPULAIRE"></div>
+    <div class="field"><label>Badge / Tag</label><input id="aTag" placeholder="SPÉCIAL NOËL"></div>
 
     <div class="field">
       <label>Grammages & Tarifs</label>
@@ -826,8 +918,64 @@ button { cursor: pointer; border: 0; color: inherit; }
 
 <div id="toast" class="toast"></div>
 
-<!-- APP LOGIC & FIREBASE -->
+<!-- APP LOGIC, NEIGE & FIREBASE -->
 <script>
+  // --- EFFET NEIGE DOUCE ---
+  let snowActive = true;
+  const canvas = document.getElementById("snowCanvas");
+  const ctx = canvas.getContext("2d");
+  let snowflakes = [];
+
+  function resizeSnow() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeSnow);
+  resizeSnow();
+
+  function initSnowflakes() {
+    snowflakes = [];
+    const count = Math.min(45, Math.floor(window.innerWidth / 10));
+    for (let i = 0; i < count; i++) {
+      snowflakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.4 + 0.8,
+        speedY: Math.random() * 0.9 + 0.35,
+        speedX: (Math.random() - 0.5) * 0.4,
+        alpha: Math.random() * 0.6 + 0.25
+      });
+    }
+  }
+  initSnowflakes();
+
+  function animateSnow() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (snowActive) {
+      snowflakes.forEach(f => {
+        f.y += f.speedY;
+        f.x += f.speedX;
+        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+        if (f.x > canvas.width) f.x = 0;
+        if (f.x < 0) f.x = canvas.width;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 250, 245, ${f.alpha})`;
+        ctx.fill();
+      });
+    }
+    requestAnimationFrame(animateSnow);
+  }
+  animateSnow();
+
+  function toggleSnow() {
+    snowActive = !snowActive;
+    document.getElementById("snowBtn").style.opacity = snowActive ? "1" : "0.45";
+    toast(snowActive ? "Neige activée" : "Neige en pause");
+  }
+
+  // --- TELEGRAM WEBAPP ---
   let tgUser = null;
   if (window.Telegram && window.Telegram.WebApp) {
     window.Telegram.WebApp.ready();
@@ -851,7 +999,7 @@ button { cursor: pointer; border: 0; color: inherit; }
   }
   const db = firebase.firestore();
 
-  // --- CATALOGUE OFFICIEL DE SECOURS (S'affiche instantanément) ---
+  // --- CATALOGUE OFFICIEL DE SECOURS ---
   const DEFAULT_PRODUCTS = [
     {
       id: "1",
@@ -859,7 +1007,7 @@ button { cursor: pointer; border: 0; color: inherit; }
       category: "Fleurs",
       description: "Qualité hollandaise certifiée, séchage optimal et arôme puissant.",
       media: "https://raw.githubusercontent.com/miniappprem/image/bbc94fd3297ed44031663a00dcd5c4b17c31e441/IMG_1387.jpeg",
-      tag: "TOP SELLER",
+      tag: "TOP NOËL",
       variants: [
         { label: "5g", price: 50 },
         { label: "10g", price: 80 },
@@ -974,7 +1122,7 @@ button { cursor: pointer; border: 0; color: inherit; }
   }
 
   window.appState = {
-    products: DEFAULT_PRODUCTS, // On initialise directement avec les produits pour qu'ils s'affichent instantanément
+    products: DEFAULT_PRODUCTS,
     heroUrl: "https://raw.githubusercontent.com/miniappprem/image/bbc94fd3297ed44031663a00dcd5c4b17c31e441/IMG_1140.jpeg",
     cart: safeLoad("mex_cart", []),
     favorites: safeLoad("mex_favs", []),
@@ -1021,9 +1169,8 @@ button { cursor: pointer; border: 0; color: inherit; }
         querySnapshot.forEach((doc) => {
           firestoreProducts.push({ id: doc.id, ...doc.data() });
         });
-        window.appState.products = firestoreProducts; // Met à jour avec Firestore si des données y sont
+        window.appState.products = firestoreProducts;
       } else {
-        // Si vide sur Firestore, on y pousse les produits par défaut
         DEFAULT_PRODUCTS.forEach(p => {
           db.collection("products").doc(String(p.id)).set(p);
         });
@@ -1033,7 +1180,7 @@ button { cursor: pointer; border: 0; color: inherit; }
         renderAdminProductList();
       }
     }).catch((error) => {
-      console.warn("Utilisation du catalogue local (Hors ligne ou règles Firestore):", error);
+      console.warn("Catalogue local utilisé:", error);
     });
 
     db.collection("settings").doc("config").get().then((doc) => {
@@ -1272,7 +1419,7 @@ button { cursor: pointer; border: 0; color: inherit; }
       if (!phone || !address) { toast("Remplis le téléphone et l'adresse."); return; }
     }
 
-    let summary = `🌵 *NOUVELLE COMMANDE - EL MEXICANO 18*\n\n*Mode:* ${mode === "livraison" ? "🚚 Livraison" : "⌖ Sur place"}\n`;
+    let summary = `🎄 *COMMANDE NOËL - EL MEXICANO 18*\n\n*Mode:* ${mode === "livraison" ? "🚚 Livraison" : "⌖ Sur place"}\n`;
     if (mode === "livraison") summary += `*Tél:* ${phone}\n*Adresse:* ${address}\n`;
     summary += `\n*Panier:*\n`;
 
@@ -1300,10 +1447,10 @@ button { cursor: pointer; border: 0; color: inherit; }
     const photoUrl = tgUser?.photo_url;
     document.getElementById("profileContainer").innerHTML = `
       <div class="profile-card">
-        <div class="profile-avatar-wrap"><div class="profile-avatar">${photoUrl ? `<img src="${photoUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : '🌵'}</div></div>
+        <div class="profile-avatar-wrap"><div class="profile-avatar">${photoUrl ? `<img src="${photoUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : '✦'}</div></div>
         <div class="profile-name">${escapeHTML(name)}</div>
         <div class="profile-handle">${escapeHTML(username)}</div>
-        <span class="pill">COMPTE VÉRIFIÉ</span>
+        <span class="pill">PASS VIP HIVER</span>
       </div>
     `;
     renderFavorites();
@@ -1454,8 +1601,8 @@ button { cursor: pointer; border: 0; color: inherit; }
 
   // --- LANCEMENT IMMÉDIAT ---
   window.addEventListener("DOMContentLoaded", () => {
-    renderAll(); // Affiche instantanément les produits
-    loadProductsFromFirebase(); // Essaie de récupérer la base distante en arrière-plan
+    renderAll();
+    loadProductsFromFirebase();
   });
 </script>
 </body>
